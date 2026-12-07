@@ -1,0 +1,83 @@
+@model RecallPlatform.Models.NoticeSearchViewModel
+@{
+    ViewData["Title"] = "Search notices";
+}
+@functions {
+    static string Shorten(string? text, int max)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        return text.Length <= max ? text : text.Substring(0, max).TrimEnd() + "...";
+    }
+}
+
+<h1 class="h3 mb-3">Search recall notices</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <input name="q" value="@Model.Query" class="form-control"
+               placeholder="Search recall number, product, firm, reason..." />
+    </div>
+    <div class="col-md-2">
+        <select name="classification" class="form-select">
+            <option value="">All classes</option>
+            @foreach (var c in Model.Classifications)
+            {
+                <option value="@c" selected="@(c == Model.Classification)">@c</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="status" class="form-select">
+            <option value="">Any status</option>
+            @foreach (var s in Model.Statuses)
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<p class="text-muted">Showing @Model.Results.Count of @Model.TotalCount notice(s)</p>
+
+@if (!Model.Results.Any())
+{
+    <div class="alert alert-info">No notices match your search.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Recall / Code</th>
+                    <th>Product</th>
+                    <th>Reason</th>
+                    <th>Firm</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th>Classified</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var n in Model.Results)
+                {
+                    <tr>
+                        <td>@n.RecallNumber<br /><small class="text-muted">@n.ProductCode</small></td>
+                        <td><strong>@n.TradeName</strong><br />@Shorten(n.ProductDescription, 90)</td>
+                        <td>@Shorten(n.ReasonForRecall, 120)</td>
+                        <td>@n.RecallingFirm</td>
+                        <td>@n.Classification</td>
+                        <td>
+                            <span class="badge @(n.Status == "Ongoing" ? "bg-warning text-dark" : "bg-secondary")">@n.Status</span>
+                        </td>
+                        <td>@(n.ClassificationDate?.ToString("dd MMM yyyy"))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

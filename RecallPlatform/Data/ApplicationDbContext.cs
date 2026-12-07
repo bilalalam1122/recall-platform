@@ -24,7 +24,7 @@ public class ApplicationDbContext : IdentityDbContext<IdentityUser>
 
         // A recall number identifies one notice, so it must be unique.
         builder.Entity<RecallNotice>()
-            .HasIndex(n => n.RecallNumber)
+            .HasIndex(n => new { n.RecallNumber, n.ProductCode })
             .IsUnique();
 
         // The same notice cannot be added to the same review twice.

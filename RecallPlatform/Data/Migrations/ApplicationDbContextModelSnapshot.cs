@@ -263,11 +263,22 @@ namespace RecallPlatform.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("DateInitiated")
+                    b.Property<DateTime?>("ClassificationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("FeiNumber")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("PostedDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProductCode")
+                        .IsRequired()
                         .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProductCodeName")
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProductDescription")
@@ -286,13 +297,20 @@ namespace RecallPlatform.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Status")
-                        .HasMaxLength(50)
+                    b.Property<string>("RegulationNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TerminationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TradeName")
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RecallNumber")
+                    b.HasIndex("RecallNumber", "ProductCode")
                         .IsUnique();
 
                     b.ToTable("RecallNotices");
