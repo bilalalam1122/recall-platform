@@ -1,0 +1,78 @@
+@model RecallPlatform.Models.RiskReview
+@{
+    ViewData["Title"] = "Report - " + Model.Title;
+    var levels = new[] { "High", "Medium", "Low" };
+}
+
+<style>
+    @@media print {
+        header, footer, .d-print-none { display: none !important; }
+        body { margin: 0; }
+    }
+</style>
+
+<div class="d-print-none mb-3">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Back to review</a>
+</div>
+
+<h1 class="h3">Risk review report: @Model.Title</h1>
+<p class="text-muted">
+    Prepared by @Model.CreatedBy?.UserName. Created @Model.CreatedAt.ToString("dd MMM yyyy").
+    Report generated @DateTime.UtcNow.ToString("dd MMM yyyy HH:mm") UTC.
+</p>
+
+<h2 class="h5">Summary</h2>
+<p style="white-space: pre-line">@Model.Description</p>
+
+<p>
+    <strong>@Model.ReviewNotices.Count</strong> notice(s) reviewed:
+    @foreach (var level in levels)
+    {
+        <span class="me-3">@level: <strong>@Model.ReviewNotices.Count(x => x.Relevance == level)</strong></span>
+    }
+</p>
+
+@foreach (var level in levels)
+{
+    var items = Model.ReviewNotices.Where(x => x.Relevance == level).OrderBy(x => x.RecallNotice?.RecallNumber).ToList();
+    if (!items.Any()) { continue; }
+
+    <h2 class="h5 mt-4">@level relevance (@items.Count)</h2>
+    foreach (var rn in items)
+    {
+        var n = rn.RecallNotice;
+        <div class="border rounded p-3 mb-3" style="break-inside: avoid">
+            <div><strong>@n?.RecallNumber</strong> <span class="text-muted">/ @n?.ProductCode</span> - @n?.TradeName</div>
+            <div class="small text-muted">
+                @n?.Classification, @n?.Status, @n?.RecallingFirm
+                @if (n?.ClassificationDate != null) { <text>, classified @n.ClassificationDate.Value.ToString("dd MMM yyyy")</text> }
+            </div>
+            <div class="mt-2"><strong>Product:</strong> @n?.ProductDescription</div>
+            <div><strong>Reason for recall:</strong> @n?.ReasonForRecall</div>
+            @if (!string.IsNullOrWhiteSpace(rn.EmployeeNote))
+            {
+                <div class="mt-2"><strong>Employee finding:</strong> @rn.EmployeeNote</div>
+            }
+            @foreach (var c in Model.Comments.Where(c => c.ReviewNoticeId == rn.Id).OrderBy(c => c.CreatedAt))
+            {
+                <div class="small mt-1"><em>@c.Author?.UserName (@c.AuthorRole):</em> @c.Body</div>
+            }
+        </div>
+    }
+}
+
+@{
+    var general = Model.Comments.Where(c => c.ReviewNoticeId == null).OrderBy(c => c.CreatedAt).ToList();
+}
+@if (general.Any())
+{
+    <h2 class="h5 mt-4">General comments</h2>
+    foreach (var c in general)
+    {
+        <div class="small mb-1"><strong>@c.Author?.UserName</strong> (@c.AuthorRole, @c.CreatedAt.ToString("dd MMM yyyy")): @c.Body</div>
+    }
+}
+
+<h2 class="h5 mt-4">Shared with</h2>
+<p>@(Model.Shares.Any() ? string.Join(", ", Model.Shares.Select(s => s.Customer?.UserName)) : "Not shared")</p>

@@ -1,0 +1,19 @@
+@model RecallPlatform.Models.RiskReview
+@{
+    ViewData["Title"] = "Delete review";
+}
+
+<h1 class="h3 mb-3">Delete review</h1>
+
+<div class="alert alert-danger">
+    <p class="mb-1">You are about to permanently delete <strong>@Model.Title</strong>.</p>
+    <p class="mb-0">
+        This also removes its @Model.ReviewNotices.Count notice(s), @Model.Shares.Count share(s)
+        and @Model.Comments.Count comment(s). The recall notices themselves are not deleted.
+    </p>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+</form>

@@ -1,0 +1,57 @@
+@model List<RecallPlatform.Models.RiskReview>
+@{
+    ViewData["Title"] = "My reviews";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Risk reviews</h1>
+    <a asp-action="Create" class="btn btn-primary">New review</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No reviews yet. Click <strong>New review</strong> to start one, then search notices to add to it.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Created by</th>
+                    <th>Created</th>
+                    <th class="text-center">Notices</th>
+                    <th class="text-center">Shared with</th>
+                    <th class="text-center">Comments</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@r.Id">@r.Title</a></td>
+                        <td>@r.CreatedBy?.UserName</td>
+                        <td>@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="text-center">@r.ReviewNotices.Count</td>
+                        <td class="text-center">@r.Shares.Count</td>
+                        <td class="text-center">@r.Comments.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">View</a>
+                            <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

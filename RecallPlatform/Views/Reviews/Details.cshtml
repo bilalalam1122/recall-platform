@@ -1,0 +1,167 @@
+@using Microsoft.AspNetCore.Identity
+@model RecallPlatform.Models.RiskReview
+@{
+    ViewData["Title"] = Model.Title;
+    var customers = (List<IdentityUser>)ViewBag.AvailableCustomers;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Info"] != null)
+{
+    <div class="alert alert-warning">@TempData["Info"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h1 class="h3 mb-1">@Model.Title</h1>
+        <div class="text-muted small">
+            Created by @Model.CreatedBy?.UserName on @Model.CreatedAt.ToString("dd MMM yyyy HH:mm")
+        </div>
+    </div>
+    <div>
+        <a asp-controller="Notices" asp-action="Index" asp-route-reviewId="@Model.Id" class="btn btn-primary">Find notices</a>
+        <a asp-action="Report" asp-route-id="@Model.Id" class="btn btn-outline-primary">Report</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<p style="white-space: pre-line">@Model.Description</p>
+
+<h2 class="h5 mt-4">Notices in this review (@Model.ReviewNotices.Count)</h2>
+@if (!Model.ReviewNotices.Any())
+{
+    <div class="alert alert-info">No notices added yet. Click <strong>Find notices</strong> to search and add some.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Recall</th>
+                    <th>Product</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th style="min-width: 380px">Relevance and note</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rn in Model.ReviewNotices.OrderBy(x => x.AddedAt))
+                {
+                    <tr>
+                        <td>@rn.RecallNotice?.RecallNumber<br /><small class="text-muted">@rn.RecallNotice?.ProductCode</small></td>
+                        <td>@rn.RecallNotice?.TradeName</td>
+                        <td><span class="cls cls-@(rn.RecallNotice?.Classification?.Replace(" ", "").ToLower())">@rn.RecallNotice?.Classification</span></td>
+                        <td><span class="status status-@(rn.RecallNotice?.Status.ToLower())">@rn.RecallNotice?.Status</span></td>
+                        <td>
+                            <form asp-action="UpdateNotice" asp-route-id="@rn.Id" method="post" class="d-flex gap-2">
+                                <select name="relevance" class="form-select form-select-sm" style="width: 110px">
+                                    @foreach (var level in new[] { "High", "Medium", "Low" })
+                                    {
+                                        <option value="@level" selected="@(level == rn.Relevance)">@level</option>
+                                    }
+                                </select>
+                                <input name="employeeNote" value="@rn.EmployeeNote" maxlength="1000"
+                                       class="form-control form-control-sm" placeholder="Employee note" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="RemoveNotice" asp-route-id="@rn.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h5 mt-4">Shared with (@Model.Shares.Count)</h2>
+@if (!Model.Shares.Any())
+{
+    <p class="text-muted">Not shared with any customer yet.</p>
+}
+else
+{
+    <ul class="list-unstyled">
+        @foreach (var s in Model.Shares)
+        {
+            <li class="d-flex align-items-center gap-2 mb-1">
+                <span>@s.Customer?.UserName <small class="text-muted">since @s.SharedAt.ToString("dd MMM yyyy")</small></span>
+                <form asp-action="Unshare" asp-route-id="@s.Id" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Unshare</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+@if (customers.Any())
+{
+    <form asp-action="Share" method="post" class="d-flex gap-2 col-lg-6">
+        <input type="hidden" name="reviewId" value="@Model.Id" />
+        <select name="customerUserId" class="form-select">
+            <option value="">Choose a customer...</option>
+            @foreach (var c in customers)
+            {
+                <option value="@c.Id">@c.UserName</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Share</button>
+    </form>
+}
+else
+{
+    <p class="text-muted small">No other customers to share with. Customers appear here once they register.</p>
+}
+
+<h2 class="h5 mt-4">Comments (@Model.Comments.Count)</h2>
+@if (!Model.Comments.Any())
+{
+    <p class="text-muted">No comments yet.</p>
+}
+else
+{
+    foreach (var c in Model.Comments.OrderBy(c => c.CreatedAt))
+    {
+        <div class="border rounded p-2 mb-2">
+            <strong>@c.Author?.UserName</strong>
+            <span class="role-tag role-@c.AuthorRole.ToLower()">@c.AuthorRole</span>
+            <small class="text-muted">@c.CreatedAt.ToString("dd MMM yyyy HH:mm")</small>
+            @if (c.ReviewNotice?.RecallNotice != null)
+            {
+                <small class="text-muted"> on @c.ReviewNotice.RecallNotice.RecallNumber</small>
+            }
+            <div style="white-space: pre-line">@c.Body</div>
+        </div>
+    }
+}
+
+<form asp-action="AddComment" method="post" class="col-lg-8 mt-3">
+    <input type="hidden" name="reviewId" value="@Model.Id" />
+    <div class="mb-2">
+        <select name="reviewNoticeId" class="form-select">
+            <option value="">Comment on the whole review</option>
+            @foreach (var rn in Model.ReviewNotices.OrderBy(x => x.AddedAt))
+            {
+                <option value="@rn.Id">On notice @rn.RecallNotice?.RecallNumber (@rn.RecallNotice?.ProductCode)</option>
+            }
+        </select>
+    </div>
+    <div class="mb-2">
+        <textarea name="body" class="form-control" rows="3" maxlength="1000" placeholder="Write a comment..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Add comment</button>
+</form>

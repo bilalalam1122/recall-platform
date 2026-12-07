@@ -12,7 +12,34 @@
 
 <h1 class="h3 mb-3">Search recall notices</h1>
 
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Info"] != null)
+{
+    <div class="alert alert-warning">@TempData["Info"]</div>
+}
+
+@if (Model.ReviewId.HasValue)
+{
+    <div class="alert alert-primary d-flex justify-content-between align-items-center">
+        <span>Adding notices to: <strong>@Model.ReviewTitle</strong></span>
+        <a asp-controller="Reviews" asp-action="Details" asp-route-id="@Model.ReviewId" class="btn btn-sm btn-outline-primary">Back to review</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-secondary">
+        To add notices to a review, open the review and click <strong>Find notices</strong>.
+    </div>
+}
+
 <form method="get" class="row g-2 mb-3">
+    @if (Model.ReviewId.HasValue)
+    {
+        <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+    }
     <div class="col-md-5">
         <input name="q" value="@Model.Query" class="form-control"
                placeholder="Search recall number, product, firm, reason..." />
@@ -37,11 +64,11 @@
     </div>
     <div class="col-md-3">
         <button type="submit" class="btn btn-primary">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        <a asp-action="Index" asp-route-reviewId="@Model.ReviewId" class="btn btn-outline-secondary">Clear</a>
     </div>
 </form>
 
-<p class="text-muted">Showing @Model.Results.Count of @Model.TotalCount notice(s)</p>
+<p class="text-muted">Showing @Model.Results.Count of @Model.TotalCount notice(s)@(Model.RankedByMatch ? " - best matches first" : "")</p>
 
 @if (!Model.Results.Any())
 {
@@ -60,6 +87,7 @@ else
                     <th>Class</th>
                     <th>Status</th>
                     <th>Classified</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -70,11 +98,29 @@ else
                         <td><strong>@n.TradeName</strong><br />@Shorten(n.ProductDescription, 90)</td>
                         <td>@Shorten(n.ReasonForRecall, 120)</td>
                         <td>@n.RecallingFirm</td>
-                        <td>@n.Classification</td>
+                        <td><span class="cls cls-@(n.Classification?.Replace(" ", "").ToLower())">@n.Classification</span></td>
                         <td>
-                            <span class="badge @(n.Status == "Ongoing" ? "bg-warning text-dark" : "bg-secondary")">@n.Status</span>
+                            <span class="status status-@n.Status.ToLower()">@n.Status</span>
                         </td>
                         <td>@(n.ClassificationDate?.ToString("dd MMM yyyy"))</td>
+                        <td class="text-end">
+                            @if (Model.ReviewId.HasValue)
+                            {
+                                if (Model.AddedNoticeIds.Contains(n.Id))
+                                {
+                                    <span class="badge bg-success">Added</span>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Reviews" asp-action="AddNotice" method="post" class="d-inline">
+                                        <input type="hidden" name="reviewId" value="@Model.ReviewId" />
+                                        <input type="hidden" name="noticeId" value="@n.Id" />
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Add</button>
+                                    </form>
+                                }
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

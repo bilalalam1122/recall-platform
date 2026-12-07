@@ -1,8 +1,41 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero mb-4">
+    <h1>Know which device recalls matter to you.</h1>
+    <p class="lead mb-4">
+        Search device safety and recall notices, build risk reviews, and share your findings with customers.
+    </p>
+
+    @if (User.IsInRole("Employee"))
+    {
+        <a asp-controller="Notices" asp-action="Index" class="btn btn-light btn-lg me-2">Search notices</a>
+        <a asp-controller="Reviews" asp-action="Index" class="btn btn-outline-light btn-lg me-2">My reviews</a>
+        <a asp-controller="Reviews" asp-action="Create" class="btn btn-outline-light btn-lg">New review</a>
+    }
+    else if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="MyReviews" asp-action="Index" class="btn btn-light btn-lg">Reviews shared with me</a>
+    }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-light btn-lg me-2">Log in</a>
+        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-light btn-lg">Register as a customer</a>
+    }
+</section>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="feature">
+            <h3>For employees</h3>
+            <p class="mb-0 text-muted">Search the notice dataset, pick the ones that matter into a risk review, rate their relevance, comment, and share the findings.</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="feature">
+            <h3>For customers</h3>
+            <p class="mb-0 text-muted">See only the reviews shared with you, read the notices and the employee findings, and add your own comments.</p>
+        </div>
+    </div>
 </div>

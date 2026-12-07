@@ -1,0 +1,26 @@
+@model List<RecallPlatform.Models.ReviewShare>
+@{
+    ViewData["Title"] = "Shared with me";
+}
+
+<h1 class="h3 mb-3">Reviews shared with me</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nothing has been shared with you yet. When an employee shares a review, it appears here.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var s in Model)
+        {
+            <a asp-action="Details" asp-route-id="@s.RiskReviewId" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between">
+                    <strong>@s.RiskReview?.Title</strong>
+                    <small class="text-muted">shared @s.SharedAt.ToString("dd MMM yyyy")</small>
+                </div>
+                <small class="text-muted">@s.RiskReview?.ReviewNotices.Count notice(s)</small>
+            </a>
+        }
+    </div>
+}

@@ -11,4 +11,10 @@ public class NoticeSearchViewModel
 
     public List<RecallNotice> Results { get; set; } = new();
     public int TotalCount { get; set; }
+    public bool RankedByMatch { get; set; }
+
+    // Set when the employee arrived from a review's "Find notices" button.
+    public int? ReviewId { get; set; }
+    public string? ReviewTitle { get; set; }
+    public HashSet<int> AddedNoticeIds { get; set; } = new();
 }
